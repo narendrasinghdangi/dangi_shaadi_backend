@@ -1,0 +1,15 @@
+[project]
+name = "dangi-shaadi-backend"
+version = "1.0.0"
+description = "Dangi Shaadi matrimony API (FastAPI + MongoDB)"
+requires-python = ">=3.12"
+dependencies = [
+    "bcrypt>=5.1.0",
+    "fastapi>=0.168.3",
+    "pillow>=13.0.0",
+    "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
+    "pymongo[srv]>=4.20.3",
+    "python-multipart>=0.0.37",
+    "uvicorn[standard]>=0.58.0",
+]
