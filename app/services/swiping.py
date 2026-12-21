@@ -12,7 +12,7 @@ S = get_settings()
 def swipe(u: dict, me_p: dict, to_id: str, action: str) -> dict:
     uid, tid = u["_id"], oid(to_id)
     them = profiles.get(tid) if tid else None
-    if not them or not them["active"] or them.get("disabled") or not users.existing_ids([tid]) or them["gender"] == me_p["gender"] or tid == uid or blocks.is_blocked(uid, tid):
+    if not them or not them["active"] or them.get("disabled") or not users.existing_ids([tid]) or tid == uid or blocks.is_blocked(uid, tid):
         raise err(404, "Profile not available")
 
     day, premium = ist_day(), membership.is_premium(u)

@@ -8,8 +8,8 @@ router = APIRouter(prefix="/api", tags=["discover"])
 
 
 @router.get("/discover")
-def discover(page: int = 1, q: str = "", u: dict = Depends(current_user), me_p: dict = Depends(swiper_profile)):
-    return discovery.discover(u, me_p, page, q)
+def discover(page: int = 1, q: str = "", gender: str = "all", u: dict = Depends(current_user), me_p: dict = Depends(swiper_profile)):
+    return discovery.discover(u, me_p, page, q, gender)
 
 
 @router.get("/likes")

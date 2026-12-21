@@ -1,4 +1,4 @@
-"""Browse members: opposite gender, all distances. People who already liked you first, then nearest; paginated, searchable."""
+"""Browse members: all genders (optional gender filter), all distances. People who already liked you first, then nearest; paginated, searchable."""
 import re
 
 from ..core.utils import age_of
@@ -10,13 +10,14 @@ PAGE_SIZE = 10
 POOL = 500   # nearest candidates considered per request
 
 
-def discover(u: dict, me_p: dict, page: int = 1, q: str = "") -> dict:
+def discover(u: dict, me_p: dict, page: int = 1, q: str = "", gender: str = "all") -> dict:
     if not me_p["active"]:
         return {"profiles": [], "quota": membership.quota(u), "paused": True, "total": 0, "page": 1, "pages": 1}
     uid, my_age = u["_id"], age_of(me_p["dob"])
     exclude = swipes.liked_ids(uid) | blocks.related_ids(uid) | {uid}      # already liked / blocked people are hidden
-    want = "female" if me_p["gender"] == "male" else "male"
-    base: dict = {"gender": want, "active": True, "disabled": {"$ne": True}, "user_id": {"$nin": list(exclude)}}
+    base: dict = {"active": True, "disabled": {"$ne": True}, "user_id": {"$nin": list(exclude)}}
+    if gender in ("male", "female"):   # optional filter; anything else (default "all") lists every profile
+        base["gender"] = gender
     q = q.strip()[:40]
     if q:   # search by name, place, job, education, gotra ...
         rx = {"$regex": re.escape(q), "$options": "i"}
