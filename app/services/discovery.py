@@ -26,22 +26,17 @@ def discover(u: dict, me_p: dict, page: int = 1, q: str = "") -> dict:
     live = users.existing_ids([p["user_id"] for p in candidates])   # ignore ghost profiles of deleted/deactivated users
     likers = swipes.liked_me_ids(uid)
 
-    rows = []
-    for p in candidates:   # nearest first; the other person's age preference must also accept me
-        if p["user_id"] not in live or not me_p["min_age"] <= age_of(p["dob"]) <= me_p["max_age"]:
-            continue
-        d = public_profile(p, me_p)
-        d["likes_you"] = p["user_id"] in likers
-        rows.append(d)
-    rows.sort(key=lambda d: not d["likes_you"])    # stable: people who liked you first, each group nearest-first
+    rows = [(p, p["user_id"] in likers) for p in candidates   # nearest first; the other person's age preference must also accept me
+            if p["user_id"] in live and me_p["min_age"] <= age_of(p["dob"]) <= me_p["max_age"]]
+    rows.sort(key=lambda r: not r[1])    # stable: people who liked you first, each group nearest-first
 
     total = len(rows)
     pages = max(1, -(-total // PAGE_SIZE))
     page = min(max(1, page), pages)
-    out = rows[(page - 1) * PAGE_SIZE: page * PAGE_SIZE]
+    out = [dict(public_profile(p, me_p), likes_you=ly) for p, ly in rows[(page - 1) * PAGE_SIZE: page * PAGE_SIZE]]   # serialize only this page
 
     return {"profiles": out, "quota": membership.quota(u), "total": total, "page": page, "pages": pages,
-            "page_size": PAGE_SIZE, "liked_you_total": sum(d["likes_you"] for d in rows)}
+            "page_size": PAGE_SIZE, "liked_you_total": sum(ly for _, ly in rows)}
 
 
 def _pending_likers(u: dict) -> list[tuple[dict, object]]:

@@ -32,6 +32,7 @@ def init_indexes() -> None:
     db.profiles.create_index("user_id", unique=True)
     db.profiles.create_index([("loc", GEOSPHERE)])          # nearest-first discovery
     db.swipes.create_index([("from_id", ASCENDING), ("to_id", ASCENDING)], unique=True)
+    db.swipes.create_index([("to_id", ASCENDING), ("action", ASCENDING)])   # "who liked me" lookups
     db.swipe_quota.create_index("created_at", expireAfterSeconds=3 * 86400)
     db.matches.create_index([("a", ASCENDING), ("b", ASCENDING)], unique=True)
     db.matches.create_index("b")
