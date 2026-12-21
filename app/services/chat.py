@@ -1,7 +1,7 @@
 from ..core.database import oid
 from ..core.errors import err
 from ..repositories import blocks, matches, messages, profiles, users
-from .serializers import public_profile
+from .serializers import matched_profile
 
 
 def _my_match(uid, match_id: str) -> dict:
@@ -24,7 +24,7 @@ def list_matches(u: dict, me_p: dict) -> list[dict]:
         if not p or p.get("disabled") or blocks.is_blocked(u["_id"], other):
             continue
         last = messages.last(m["_id"])
-        out.append({"match_id": str(m["_id"]), "matched_at": m["created_at"].isoformat(), "profile": public_profile(p, me_p),
+        out.append({"match_id": str(m["_id"]), "matched_at": m["created_at"].isoformat(), "profile": matched_profile(p, users.get(other), me_p),
                     "last_message": {"body": last["body"], "sender_id": str(last["sender_id"])} if last else None})
     return out
 

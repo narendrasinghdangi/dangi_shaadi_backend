@@ -23,3 +23,8 @@ def own_profile(p: dict) -> dict:
     """Profile as shown to its owner (includes DOB, coordinates and preferences)."""
     return {**public_profile(p), "dob": p["dob"], "lat": p["lat"], "lng": p["lng"], "min_age": p["min_age"],
             "max_age": p["max_age"], "active": p["active"]}
+
+
+def matched_profile(p: dict, other_user: dict | None, me: dict | None = None) -> dict:
+    """Profile of a MUTUAL match: same as public_profile plus the mobile number. Never use outside a confirmed match."""
+    return {**public_profile(p, me), "phone": (other_user or {}).get("phone")}

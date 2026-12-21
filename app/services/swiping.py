@@ -4,7 +4,7 @@ from ..core.errors import err
 from ..core.utils import ist_day
 from ..repositories import blocks, matches, profiles, swipes, users
 from . import app_settings, membership
-from .serializers import public_profile
+from .serializers import matched_profile
 
 S = get_settings()
 
@@ -26,4 +26,4 @@ def swipe(u: dict, me_p: dict, to_id: str, action: str) -> dict:
 
     match = matches.upsert(uid, tid) if action == "like" and swipes.has_liked(tid, uid) else None
     return {"matched": bool(match), "match_id": str(match["_id"]) if match else None,
-            "profile": public_profile(them, me_p) if match else None, "quota": membership.quota(u)}
+            "profile": matched_profile(them, users.get(tid), me_p) if match else None, "quota": membership.quota(u)}
